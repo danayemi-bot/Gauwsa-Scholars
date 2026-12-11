@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
@@ -6,9 +6,30 @@ import Sidebar from './Sidebar';
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
 
+  useEffect(() => {
+    // Intelligently neutralize and hide the Netlify floating badge injecting into the DOM
+    const observer = new MutationObserver(() => {
+      const netlifyBadges = document.querySelectorAll('iframe#netlify-badge, a[href*="netlify.com/wt-gh"]');
+      netlifyBadges.forEach((el) => {
+        const parent = el.parentElement;
+        if (parent) {
+          parent.style.display = 'none';
+          parent.style.visibility = 'hidden';
+          parent.style.opacity = '0';
+          parent.style.pointerEvents = 'none';
+        }
+        (el as HTMLElement).style.display = 'none';
+        (el as HTMLElement).style.visibility = 'hidden';
+      });
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      <Navbar onMenuToggle={() => setMenuOpen((open) => !open)} menuOpen={menuOpen} />
+      <Navbar onMenuToggle={() => setMenuOpen((open: boolean) => !open)} menuOpen={menuOpen} />
 
       {menuOpen && (
         <button
