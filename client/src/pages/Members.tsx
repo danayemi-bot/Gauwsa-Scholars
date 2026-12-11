@@ -1,49 +1,51 @@
 import { useState, useEffect, useContext } from 'react';
 import toast from 'react-hot-toast';
 import { AuthContext } from '../context/AuthContext';
-import { getMembers, STORE_KEYS, subscribeStore, upsertMember } from '../lib/staticStore';
+import { getMembers, STORE_KEYS, subscribeStore, upsertMember, deleteMemberItem } from '../lib/staticStore';
 import type { MemberItem } from '../data/staticData';
 
 export default function Members() {
   const { user } = useContext(AuthContext)!;
-  const [members, setMembers] = useState<MemberItem[]>(() => getMembers(user?.id));
+  const [members, setMembers] = useState<MemberItem[]>(() => getMembers());
 
   const [showAddProfile, setShowAddProfile] = useState(false);
   const [editingMember, setEditingMember] = useState<MemberItem | null>(null);
-  const [formData, setFormData] = useState({ regNo: '', phoneNo: '', course: '', role: 'Member' });
+  const [formData, setFormData] = useState({ name: '', regNo: '', phoneNo: '', course: '', role: 'Member' });
 
   useEffect(() => {
-    const sync = () => setMembers(getMembers(user?.id));
+    const sync = () => setMembers(getMembers());
     sync();
     return subscribeStore(STORE_KEYS.members, sync);
-  }, [user?.id]);
+  }, []);
 
   const myProfile = members.find((m) => m.userId === user?.id) || null;
+  const isAdmin = user?.role === 'ADMIN';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
 
+    const name = (formData.name || '').trim().slice(0, 100);
     const regNo = formData.regNo.trim().slice(0, 50);
     const phoneNo = formData.phoneNo.trim().slice(0, 30);
     const course = formData.course.trim().slice(0, 100);
 
-    if (regNo.length < 3 || phoneNo.length < 7 || course.length < 2) {
-      toast.error('Please enter valid Reg No, Phone No (min 7 digits), and Course.');
+    if (regNo.length < 3 || phoneNo.length < 3 || course.length < 2) {
+      toast.error('Please enter valid Reg No, Phone No, and Course.');
       return;
     }
 
     try {
       if (editingMember) {
-        const isMe = editingMember.userId === user.id;
+        const finalName = isAdmin && name ? name : editingMember.name;
         upsertMember({
           id: editingMember.id,
           userId: editingMember.userId,
-          name: (isMe ? user.name : editingMember.name).slice(0, 100),
+          name: finalName,
           regNo,
-          phoneNo: isMe ? phoneNo : editingMember.phoneNo,
+          phoneNo,
           course,
-          role: user.role === 'ADMIN' ? formData.role : editingMember.role,
+          role: isAdmin ? formData.role : editingMember.role,
           createdAtMs: editingMember.createdAtMs,
         });
         toast.success('Profile updated!');
@@ -62,7 +64,7 @@ export default function Members() {
 
       setShowAddProfile(false);
       setEditingMember(null);
-      setFormData({ regNo: '', phoneNo: '', course: '', role: 'Member' });
+      setFormData({ name: '', regNo: '', phoneNo: '', course: '', role: 'Member' });
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Action failed');
     }
@@ -71,11 +73,20 @@ export default function Members() {
   const openEditModal = (member: MemberItem) => {
     setEditingMember(member);
     setFormData({
+      name: member.name,
       regNo: member.regNo,
       phoneNo: member.phoneNo === 'Private' ? '' : member.phoneNo,
       course: member.course,
       role: member.role,
     });
+  };
+
+  const handleDelete = (member: MemberItem) => {
+    if (!isAdmin) return;
+    if (window.confirm(`Are you sure you want to completely delete ${member.name}?`)) {
+      deleteMemberItem(member.id);
+      toast.success('Member deleted.');
+    }
   };
 
   return (
@@ -85,8 +96,12 @@ export default function Members() {
 
         {!myProfile && (
           <button
-            onClick={() => setShowAddProfile(true)}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+            onClick={() => {
+              setEditingMember(null);
+              setFormData({ name: user?.name || '', regNo: '', phoneNo: '', course: '', role: 'Member' });
+              setShowAddProfile(true);
+            }}
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition cursor-pointer"
           >
             + Add My Profile
           </button>
@@ -116,7 +131,6 @@ export default function Members() {
             ) : (
               members.map((member, index) => {
                 const isMe = member.userId === user?.id;
-                const isAdmin = user?.role === 'ADMIN';
                 const canEdit = isMe || isAdmin;
 
                 return (
@@ -139,13 +153,21 @@ export default function Members() {
                         {member.role}
                       </span>
                     </td>
-                    <td className="p-4 text-right">
+                    <td className="p-4 text-right space-x-2">
                       {canEdit && (
                         <button
                           onClick={() => openEditModal(member)}
-                          className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                          className="text-blue-600 hover:text-blue-800 text-sm font-medium cursor-pointer"
                         >
                           Edit
+                        </button>
+                      )}
+                      {isAdmin && (
+                        <button
+                          onClick={() => handleDelete(member)}
+                          className="text-red-600 hover:text-red-800 text-sm font-medium cursor-pointer"
+                        >
+                          Delete
                         </button>
                       )}
                     </td>
@@ -164,6 +186,18 @@ export default function Members() {
               {editingMember ? 'Edit Member Details' : 'Add Your Profile'}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
+              {isAdmin && editingMember && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full px-3 py-2 border rounded"
+                    required
+                  />
+                </div>
+              )}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Reg No</label>
                 <input
@@ -195,7 +229,7 @@ export default function Members() {
                 />
               </div>
 
-              {user?.role === 'ADMIN' && editingMember && (
+              {isAdmin && editingMember && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
                   <select
@@ -220,13 +254,13 @@ export default function Members() {
                     setShowAddProfile(false);
                     setEditingMember(null);
                   }}
-                  className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded transition"
+                  className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+                  className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition cursor-pointer"
                 >
                   {editingMember ? 'Save Changes' : 'Add to List'}
                 </button>

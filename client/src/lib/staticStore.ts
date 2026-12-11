@@ -15,6 +15,7 @@ import {
 const KEYS = {
   version: 'gauwsa_static_data_version',
   members: 'gauwsa_static_members_v1',
+  deletedMembers: 'gauwsa_static_deleted_members_v1',
   media: 'gauwsa_static_media_v1',
   deletedMedia: 'gauwsa_static_deleted_media_v1',
   messages: 'gauwsa_static_messages_v1',
@@ -53,6 +54,7 @@ function ensureLatestSeedVersion() {
       stripSeedEntries(KEYS.media);
       stripSeedEntries(KEYS.messages);
       stripSeedEntries(KEYS.notifications);
+      window.localStorage.removeItem(KEYS.deletedMembers);
       window.localStorage.removeItem(KEYS.deletedMedia);
       window.localStorage.removeItem(KEYS.deletedMessages);
       window.localStorage.removeItem(KEYS.profile);
@@ -124,7 +126,7 @@ function writeJson<T>(key: string, value: T) {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    throw new Error('Browser storage is full. Please delete some older photos first.');
+    throw new Error('Browser storage is full.');
   }
   notifyListeners(key);
 }
@@ -136,8 +138,6 @@ export function createId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
-// Merge permanent seed items from staticData.ts with browser-local entries so
-// updated staffs/media/notifications always appear permanently for every student.
 function mergeWithSeeds<T extends { id: string }>(
   seeds: T[],
   localItems: T[],
@@ -158,23 +158,21 @@ function mergeWithSeeds<T extends { id: string }>(
   return [...mergedSeeds, ...customItems];
 }
 
-// Members (permanent staffs + student profiles)
-export function getMembers(currentUserId?: string): MemberItem[] {
+// Members
+export function getMembers(): MemberItem[] {
   ensureLatestSeedVersion();
   const localItems = readJson<MemberItem[]>(KEYS.members, []);
-  const items = mergeWithSeeds(INITIAL_MEMBERS, localItems);
-  return items
-    .map((m) => ({
-      ...m,
-      phoneNo: m.userId === currentUserId ? m.phoneNo : 'Private',
-    }))
-    .sort((a, b) => a.role.localeCompare(b.role));
+  const deletedIds = readJson<string[]>(KEYS.deletedMembers, []);
+  return mergeWithSeeds(INITIAL_MEMBERS, localItems, deletedIds).sort((a, b) =>
+    a.role.localeCompare(b.role),
+  );
 }
 
 export function getMembersCount(): number {
   ensureLatestSeedVersion();
   const localItems = readJson<MemberItem[]>(KEYS.members, []);
-  return mergeWithSeeds(INITIAL_MEMBERS, localItems).length;
+  const deletedIds = readJson<string[]>(KEYS.deletedMembers, []);
+  return mergeWithSeeds(INITIAL_MEMBERS, localItems, deletedIds).length;
 }
 
 export function upsertMember(member: Omit<MemberItem, 'createdAtMs'> & { createdAtMs?: number }) {
@@ -186,6 +184,16 @@ export function upsertMember(member: Omit<MemberItem, 'createdAtMs'> & { created
   };
   const updated = index >= 0 ? current.map((m, i) => (i === index ? next : m)) : [...current, next];
   writeJson(KEYS.members, updated);
+}
+
+export function deleteMemberItem(id: string) {
+  const current = readJson<MemberItem[]>(KEYS.members, []);
+  const nextLocal = current.filter((m) => m.id !== id);
+  const deletedIds = readJson<string[]>(KEYS.deletedMembers, []);
+  if (INITIAL_MEMBERS.some((s) => s.id === id) && !deletedIds.includes(id)) {
+    writeJson(KEYS.deletedMembers, [...deletedIds, id]);
+  }
+  writeJson(KEYS.members, nextLocal);
 }
 
 // Gallery Media
