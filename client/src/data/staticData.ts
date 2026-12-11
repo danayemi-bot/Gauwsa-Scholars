@@ -59,7 +59,7 @@ export interface AssociationProfileData {
 
 const now = Date.now();
 
-export const DATA_VERSION = '2026-12-11-v1';
+export const DATA_VERSION = '2026-12-11-v3';
 
 export const INITIAL_MEMBERS: MemberItem[] = [];
 
@@ -69,9 +69,9 @@ export const INITIAL_MEDIA: MediaItem[] = [
     url: gauphoto,
     title: 'Garissa University Campus Welcome',
     type: 'IMAGE',
-    userId: 'seed_chair',
+    userId: 'admin',
     username: 'gauwsa_official',
-    authorName: 'GAUWSA Media',
+    authorName: 'GAUWSA Admin',
     createdAtMs: now - 86400000 * 5,
   },
 ];
@@ -80,18 +80,10 @@ export const INITIAL_MESSAGES: MessageItem[] = [
   {
     id: 'seed_msg_1',
     content: 'Karibuni to the GAUWSA Portal! Feel free to introduce yourself and connect with fellow students.',
-    userId: 'seed_chair',
-    username: 'gauwsa_chair',
-    authorName: 'Abdirahman Mohamed',
+    userId: 'admin',
+    username: 'gauwsa_admin',
+    authorName: 'GAUWSA Admin',
     createdAtMs: now - 3600000 * 5,
-  },
-  {
-    id: 'seed_msg_2',
-    content: 'Remember to add your student profile in the Members Directory so we can keep our records organized.',
-    userId: 'seed_secretary',
-    username: 'gauwsa_sec',
-    authorName: 'Yusuf Ibrahim',
-    createdAtMs: now - 3600000 * 2,
   },
 ];
 
@@ -101,25 +93,25 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     title: 'Welcome to GAUWSA Community Portal',
     message:
       'Explore the Members Directory, Hall of Fame, Photo Gallery, and Association Chat. Stay connected and informed all semester!',
-    createdBy: 'seed_chair',
+    createdBy: 'admin',
     createdAtMs: now - 86400000 * 2,
   },
 ];
 
 export const INITIAL_ASSOCIATION_PROFILE: AssociationProfileData = {
   realName: 'Garissa University Wailwana Students Association',
-  nickname: 'GAUWSA Family',
-  firstBorn: 'Class of 2022 Pioneers',
-  lastBorn: 'Newest Freshers Intake',
-  mostHandsome: 'Awaiting votes...',
-  mostBeautiful: 'Awaiting votes...',
-  sharpGirl: 'Awaiting votes...',
-  sharpBoy: 'Awaiting votes...',
-  lifeOfTheParty: 'Awaiting votes...',
-  theSponsor: 'Awaiting votes...',
-  bestChineseSpeakers: 'Awaiting votes...',
-  bestMoment: 'Annual Cultural Day & Freshers Welcoming Meetup at Garissa University.',
-  worstMoment: 'Exam week power outages before morning papers!',
-  mostChaotic: 'Debate nights before association elections',
-  treasurersNightmare: 'Chasing late semester contributions during events',
+  nickname: '',
+  firstBorn: '',
+  lastBorn: '',
+  mostHandsome: '',
+  mostBeautiful: '',
+  sharpGirl: '',
+  sharpBoy: '',
+  lifeOfTheParty: '',
+  theSponsor: '',
+  bestChineseSpeakers: '',
+  bestMoment: '',
+  worstMoment: '',
+  mostChaotic: '',
+  treasurersNightmare: '',
 };
