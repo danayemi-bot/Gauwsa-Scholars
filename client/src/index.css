@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+/* Hide or restyle Netlify badge injection */
+iframe#netlify-badge,
+a[href*="netlify.com/wt-gh"],
+div:has(> iframe#netlify-badge),
+div:has(> a[href*="netlify.com/wt-gh"]) {
+  position: fixed !important;
+  bottom: 8px !important;
+  right: 8px !important;
+  transform: scale(0.65) !important;
+  transform-origin: bottom right !important;
+  opacity: 0.12 !important;
+  filter: grayscale(100%) blur(1px) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  transition: opacity 0.3s ease !important;
+}
+
+iframe#netlify-badge:hover,
+a[href*="netlify.com/wt-gh"]:hover {
+  opacity: 0.25 !important;
+}
+
 :root[data-theme="darkblue"] {
   color-scheme: dark;
 }
