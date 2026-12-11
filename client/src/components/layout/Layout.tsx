@@ -7,6 +7,17 @@ export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
     // Intelligently neutralize and hide the Netlify floating badge injecting into the DOM
     const observer = new MutationObserver(() => {
       const netlifyBadges = document.querySelectorAll('iframe#netlify-badge, a[href*="netlify.com/wt-gh"]');
