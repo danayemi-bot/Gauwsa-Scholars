@@ -13,19 +13,47 @@ function DisplayCard({
   title,
   value,
   colSpan = 1,
+  icon,
+  accentClass = 'from-blue-500 to-cyan-500',
 }: {
   title: string;
   value: string | null;
   colSpan?: number;
+  icon?: string;
+  accentClass?: string;
 }) {
+  const hasValue = Boolean(value);
+
   return (
     <div
-      className={`bg-white p-6 rounded-xl shadow-sm border border-gray-100 ${colSpan === 2 ? 'col-span-2' : ''}`}
+      className={`relative overflow-hidden bg-white p-6 rounded-xl shadow-sm border border-gray-100 transition duration-200 hover:shadow-md ${
+        colSpan === 2 ? 'md:col-span-2' : ''
+      }`}
     >
-      <h3 className="text-sm font-extrabold text-blue-500 drop-shadow-sm uppercase tracking-wide mb-2">
-        {title}
-      </h3>
-      <p className={`text-lg ${value ? 'text-gray-800 font-medium' : 'text-gray-400 italic'}`}>
+      {hasValue && (
+        <div
+          aria-hidden="true"
+          className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${accentClass}`}
+        />
+      )}
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <h3 className="text-sm font-extrabold text-blue-500 drop-shadow-sm uppercase tracking-wide">
+          {title}
+        </h3>
+        {hasValue && icon && (
+          <span
+            aria-hidden="true"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-base shadow-xs shrink-0"
+          >
+            {icon}
+          </span>
+        )}
+      </div>
+      <p
+        className={`text-lg leading-relaxed ${
+          hasValue ? 'text-gray-800 font-semibold' : 'text-gray-400 italic'
+        }`}
+      >
         {value || 'Awaiting votes...'}
       </p>
     </div>
@@ -94,33 +122,59 @@ export default function AssociationProfile() {
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Official Identity</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <DisplayCard title="Association Real Name" value={profile.realName || null} />
-            <DisplayCard title="Association Nickname" value={profile.nickname || null} />
+            <DisplayCard
+              title="Association Real Name"
+              value={profile.realName || null}
+              icon="🏛️"
+              accentClass="from-blue-600 to-indigo-600"
+            />
+            <DisplayCard
+              title="Association Nickname"
+              value={profile.nickname || null}
+              icon="🏷️"
+            />
           </div>
         </div>
 
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">The Hall of Fame</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <DisplayCard title="First Born" value={profile.firstBorn || null} />
-            <DisplayCard title="Last Born" value={profile.lastBorn || null} />
-            <DisplayCard title="Most Handsome" value={profile.mostHandsome || null} />
-            <DisplayCard title="Most Beautiful" value={profile.mostBeautiful || null} />
-            <DisplayCard title="Sharp Girl" value={profile.sharpGirl || null} />
-            <DisplayCard title="Sharp Boy" value={profile.sharpBoy || null} />
-            <DisplayCard title="Life of the Party" value={profile.lifeOfTheParty || null} />
-            <DisplayCard title="The Sponsor" value={profile.theSponsor || null} />
-            <DisplayCard title="Best Chinese Speakers" value={profile.bestChineseSpeakers || null} />
+            <DisplayCard title="First Born" value={profile.firstBorn || null} icon="👑" />
+            <DisplayCard title="Last Born" value={profile.lastBorn || null} icon="🌟" />
+            <DisplayCard title="Most Handsome" value={profile.mostHandsome || null} icon="✨" />
+            <DisplayCard title="Most Beautiful" value={profile.mostBeautiful || null} icon="💐" />
+            <DisplayCard title="Sharp Girl" value={profile.sharpGirl || null} icon="⚡" />
+            <DisplayCard title="Sharp Boy" value={profile.sharpBoy || null} icon="⚡" />
+            <DisplayCard title="Life of the Party" value={profile.lifeOfTheParty || null} icon="🎉" />
+            <DisplayCard title="The Sponsor" value={profile.theSponsor || null} icon="🤝" />
+            <DisplayCard
+              title="Best Chinese Speakers"
+              value={profile.bestChineseSpeakers || null}
+              icon="🏮"
+              accentClass="from-amber-500 via-orange-500 to-rose-500"
+            />
           </div>
         </div>
 
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">The Archives</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <DisplayCard title="Best Moment" value={profile.bestMoment || null} colSpan={2} />
-            <DisplayCard title="Worst Moment" value={profile.worstMoment || null} colSpan={2} />
-            <DisplayCard title="Most Chaotic" value={profile.mostChaotic || null} />
-            <DisplayCard title="The Treasurer's Nightmare" value={profile.treasurersNightmare || null} />
+            <DisplayCard
+              title="Best Moment"
+              value={profile.bestMoment || null}
+              colSpan={2}
+              icon="🌟"
+              accentClass="from-emerald-500 via-teal-500 to-cyan-500"
+            />
+            <DisplayCard
+              title="Worst Moment"
+              value={profile.worstMoment || null}
+              colSpan={2}
+              icon="💸"
+              accentClass="from-rose-500 via-pink-500 to-amber-500"
+            />
+            <DisplayCard title="Most Chaotic" value={profile.mostChaotic || null} icon="🌪️" />
+            <DisplayCard title="The Treasurer's Nightmare" value={profile.treasurersNightmare || null} icon="📒" />
           </div>
         </div>
       </div>

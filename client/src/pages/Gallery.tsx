@@ -49,12 +49,32 @@ export default function Gallery() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [selectedPhoto, setSelectedPhoto] = useState<MediaItem | null>(null);
 
   useEffect(() => {
     return subscribeStore(STORE_KEYS.media, () => {
       setMedia(getMedia());
     });
   }, []);
+
+  useEffect(() => {
+    if (!selectedPhoto) {
+      document.body.style.overflow = 'unset';
+      return;
+    }
+
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedPhoto(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = 'unset';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedPhoto]);
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,14 +172,19 @@ export default function Gallery() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {media.map((item) => (
             <div key={item.id} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-              <div className="w-full h-64 bg-gray-100 flex items-center justify-center">
+              <button
+                type="button"
+                onClick={() => setSelectedPhoto(item)}
+                aria-label={`View ${item.title || 'gallery photo'} clearly`}
+                className="w-full h-64 bg-gray-100 flex items-center justify-center cursor-zoom-in group overflow-hidden focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500"
+              >
                 <img
                   src={item.url}
                   alt={item.title || 'Gallery image'}
                   loading="lazy"
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
                 />
-              </div>
+              </button>
               <div className="p-4">
                 <h3 className="font-bold text-gray-800">{item.title || 'Untitled'}</h3>
                 <p className="text-sm text-gray-500">Uploaded by @{item.username}</p>
@@ -175,6 +200,30 @@ export default function Gallery() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {selectedPhoto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedPhoto.title || 'Enlarged gallery photo'}
+          onClick={() => setSelectedPhoto(null)}
+          className="fixed inset-0 z-[70] bg-slate-950/92 backdrop-blur-sm flex flex-col items-center justify-center p-4 cursor-zoom-out"
+        >
+          <img
+            src={selectedPhoto.url}
+            alt={selectedPhoto.title || 'Gallery image'}
+            className="max-h-[82vh] max-w-[94vw] w-auto h-auto object-contain rounded-lg shadow-2xl select-none"
+          />
+          <div className="mt-4 text-center max-w-2xl px-4">
+            <p className="text-base sm:text-lg font-bold text-white">
+              {selectedPhoto.title || 'Untitled'}
+            </p>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1">
+              Uploaded by @{selectedPhoto.username} · Click anywhere to return
+            </p>
+          </div>
         </div>
       )}
     </div>

@@ -19,7 +19,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   return (
     <aside
-      className={`fixed left-0 top-[calc(4.75rem+1px)] bottom-0 z-[45] w-72 overflow-y-auto border-r border-blue-100 bg-white/95 p-4 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-out ${
+      className={`fixed left-0 top-[6.375rem] sm:top-[7.75rem] bottom-0 z-[45] w-72 overflow-y-auto border-r border-blue-100 bg-white/95 p-4 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-out ${
         isOpen ? 'translate-x-0' : '-translate-x-full'
       }`}
       aria-hidden={!isOpen}
